@@ -1,4 +1,5 @@
 const {DataTypes, Sequelize, Model} = require("sequelize")
+require('pg')
 const bcrypt = require("bcryptjs")
 
 const sequelize = new Sequelize(process.env.DATABASE_URL)
