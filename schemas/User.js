@@ -1,7 +1,6 @@
 const {DataTypes, Sequelize, Model} = require("sequelize")
+const sequelize = require("./db")
 const bcrypt = require("bcryptjs")
-
-const sequelize = new Sequelize(process.env.DATABASE_URL)
 
 class User extends Model{}
 
@@ -47,12 +46,20 @@ User.init({
      role: {
           type: DataTypes.STRING,
           allowNull: false,
+          defaultValue: "user"
+     },
+     image: {
+          type: DataTypes.STRING,
+          defaultValue: null
      }
 }, {
      sequelize,
      modelName: "User",
      indexes: [
-         { unique: true, fields: ["email"] } 
+          {
+               unique: true,
+               fields: ["email"]
+          }
      ],
      timestamps: true, 
      createdAt: "createdAt", 
@@ -62,9 +69,5 @@ User.init({
 User.beforeCreate(async (user) => {
      user.password = await bcrypt.hash(user.password, 10)
 })
-
-sequelize.sync({alter: true})
-.then(() => console.log("Database connected and synchronized"))
-.catch((error) => console.log(error.message))
 
 module.exports = User

@@ -1,4 +1,4 @@
-const User = require("../schemas/User")
+const {User} = require("../schemas")
 const bcrypt = require("bcryptjs")
 const jwt = require("jsonwebtoken")
 
@@ -31,9 +31,8 @@ exports.loginUser = async(req, res) => {
           const isPasswordOk = await bcrypt.compare(req.body.password, user.password)
           if(!isPasswordOk)
                return res.status(409).json(successMessage(false, 409, "invalid credential", []))
-          const token = jwt.sign({token: {
-               id: user.id, email: user.email, role: user.role
-          }}, process.env.SECRET_KEY)
+          const userForToken = {...user, password: null, createdAt: null, updatedAt: null}
+          const token = jwt.sign({token: userForToken}, process.env.SECRET_KEY)
           return res.status(201).json(successMessage(true, 201, "user logged in", token))
      } catch (error) {
           return res.status(500).json(successMessage(false, 500, "Server error", error.message))
